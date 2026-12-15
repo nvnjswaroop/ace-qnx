@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<title>ACE — 16 segments, 4 builders</title>
+<style>
+  html,body{margin:0;height:100%;background:#07070b;overflow:hidden;
+            font:11px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#8b8b9a}
+  canvas{display:block;width:100vw;height:100vh}
+  #hud{position:fixed;left:18px;bottom:16px;letter-spacing:.06em;opacity:.75;
+       pointer-events:none;text-transform:uppercase}
+  #hud b{color:#c084fc;font-weight:600}
+  #tag{position:fixed;right:18px;top:16px;text-align:right;opacity:.5;
+       letter-spacing:.08em;pointer-events:none}
+</style>
+<canvas id="c"></canvas>
+<div id="hud"></div>
+<div id="tag">ACE · AES-256-CTR · HMAC-SHA256<br>seed <b>0xACE</b> · deterministic</div>
+<script>
+/* ACE pipeline as generative art.
+   One job = 16 segments encrypted by 4 workers; a pulse fires on completion.
+   Everything is a pure function of (t, seed) -- no random state accumulates,
+   so a reload always paints the same film. */
+
+const cv = document.getElementById('c'), ctx = cv.getContext('2d');
+const HUD = document.getElementById('hud');
+
+const SEED = 0xACE;
+const N_SEG = 16, N_WORK = 4;
+const CYCLE = 11000;                 // ms per job
+const PLAIN = [ 45,212,191], CYPH = [192,132,252], PULSE = [244,114,182];
+
+// deterministic hash-based jitter (no Math.random anywhere)
+function rnd(i){ let x = (i*2654435761 ^ SEED*40503) >>> 0; x ^= x<<13; x>>>=0;
+                 x ^= x>>17; x ^= x<<5; x>>>=0; return (x>>>8)/16777216; }
+
+let W=0,H=0,DPR=1;
+function resize(){
+  DPR = Math.min(devicePixelRatio||1, 2);
+  W = innerWidth; H = innerHeight;
+  cv.width = W*DPR; cv.height = H*DPR;
+  ctx.setTransform(DPR,0,0,DPR,0,0);
+}
+addEventListener('resize', resize); resize();
+
+function box(x,y,w,h,r,fill,stroke){
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(x,y,w,h,r); else ctx.rect(x,y,w,h);
+  if (fill){ ctx.fillStyle=fill; ctx.fill(); }
+  if (stroke){ ctx.strokeStyle=stroke; ctx.lineWidth=1; ctx.stroke(); }
+}
+
+function mix(a,b,k){ k=Math.max(0,Math.min(1,k));
+  return `rgb(${a[0]+(b[0]-a[0])*k|0},${a[1]+(b[1]-a[1])*k|0},${a[2]+(b[2]-a[2])*k|0})`; }
+
+/* geometry: client | channel | server(4 lanes) | result */
+function layout(){
+  const pad = Math.max(24, W*0.05);
+  const cw  = Math.min(150, W*0.16);
+  const sw  = Math.min(300, W*0.34);
+  const gap = Math.min(120, W*0.10);
+  const cx  = pad, sx = W - pad - sw;
+  const top = Math.max(48, H*0.16), bot = Math.min(H*0.80, H-132);
+  return {cx, cw, sx, sw, gap, top, bot, mid:(top+bot)/2};
+}
+
+function draw(t){
+  const p = (t % CYCLE) / CYCLE;      // 0..1 through one job
+  const L = layout();
+
+  ctx.clearRect(0,0,W,H);
+
+  // ---- stage grid, very quiet
+  ctx.strokeStyle='rgba(255,255,255,0.035)'; ctx.lineWidth=1;
+  for(let x=0;x<W;x+=64){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,H);ctx.stroke();}
+  for(let y=0;y<H;y+=64){ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(W,y);ctx.stroke();}
+
+  // ---- client
+  const ch = 84, cy = L.mid - ch/2;
+  box(L.cx, cy, L.cw, ch, 6, 'rgba(255,255,255,0.03)', 'rgba(255,255,255,0.14)');
+  ctx.fillStyle='#c9c9d6'; ctx.font='600 12px ui-monospace,monospace';
+  ctx.fillText('client', L.cx+14, cy+22);
+  ctx.fillStyle='#6b6b7d'; ctx.font='10px ui-monospace,monospace';
+  ctx.fillText('MsgSendv 2×IOV', L.cx+14, cy+38);
+  ctx.fillText('SIGEV_PULSE', L.cx+14, cy+52);
+  ctx.fillText('TimerTimeout 10s', L.cx+14, cy+66);
+
+  // ---- server
+  const sTop = L.top, sBot = L.bot, sH = sBot - sTop;
+  box(L.sx, sTop, L.sw, sH, 6, 'rgba(255,255,255,0.025)', 'rgba(255,255,255,0.14)');
+  ctx.fillStyle='#c9c9d6'; ctx.font='600 12px ui-monospace,monospace';
+  ctx.fillText('server · 4 workers', L.sx+14, sTop+22);
+  ctx.fillStyle='#6b6b7d'; ctx.font='10px ui-monospace,monospace';
+  ctx.fillText('mutex: PTHREAD_PRIO_INHERIT', L.sx+14, sTop+38);
+
+  const laneX = L.sx + 18, laneW = L.sw - 36;
+  const laneH = (sH - 70) / N_WORK;
+  // lane baselines
+  ctx.strokeStyle='rgba(255,255,255,0.06)';
+  for(let w=0;w<N_WORK;w++){
+    const y = sTop + 52 + laneH*w + laneH/2;
+    ctx.beginPath(); ctx.moveTo(laneX, y); ctx.lineTo(laneX+laneW, y); ctx.stroke();
+  }
+
+  // ---- timeline: transfer in (0..0.18), encrypt (0.18..0.78), pulse (0.78..0.86),
+  //      fetch (0.86..0.97), verify (0.97..1)
+  const tIn    = Math.min(1, p/0.18);
+  const tCry   = Math.max(0, Math.min(1, (p-0.18)/0.60));
+  const tPulse = Math.max(0, Math.min(1, (p-0.78)/0.08));
+  const tFetch = Math.max(0, Math.min(1, (p-0.86)/0.11));
+  const tVer   = Math.max(0, Math.min(1, (p-0.97)/0.03));
+
+  // ---- channel: the payload travelling client -> server
+  const chY = L.mid;
+  ctx.strokeStyle='rgba(255,255,255,0.10)';
+  ctx.beginPath(); ctx.moveTo(L.cx+L.cw, chY); ctx.lineTo(L.sx, chY); ctx.stroke();
+
+  for(let s=0;s<N_SEG;s++){
+    const lane = s % N_WORK;                       // which worker owns it
+    const yLane = sTop + 52 + laneH*lane + laneH/2;
+    const col = mix(PLAIN, CYPH, Math.min(1, Math.max(0,(tCry*N_SEG - s))));
+
+    // in flight along the channel
+    if (tIn > 0 && tIn < 1){
+      const k = Math.min(1, tIn*1.15 - s/(N_SEG*1.4));
+      if (k > 0){
+        const x = L.cx+L.cw + (L.sx - L.cx - L.cw) * k;
+        const yy = chY + (rnd(s)-0.5)*26;
+        box(x-3, yy-3, 6, 6, 1.5, mix(PLAIN,CYPH,0));
+      }
+    }
+
+    // sitting in its lane, colouring as it is encrypted
+    if (tIn >= 1){
+      const segW = laneW/N_SEG, x = laneX + s*segW;
+      box(x+1, yLane-4, segW-2, 8, 1.5, col, 'rgba(255,255,255,0.05)');
+    }
+  }
+
+  // ---- worker cursor: a thin line sweeping its lane
+  if (tCry > 0 && tCry < 1){
+    for(let w=0;w<N_WORK;w++){
+      const yLane = sTop + 52 + laneH*w + laneH/2;
+      const segW = laneW/N_SEG;
+      const idx = Math.min(N_SEG-1, tCry*N_SEG);
+      const x = laneX + idx*segW;
+      ctx.strokeStyle='rgba(192,132,252,0.35)';
+      ctx.beginPath(); ctx.moveTo(x, yLane-9); ctx.lineTo(x, yLane+9); ctx.stroke();
+    }
+  }
+
+  // ---- completion pulse: a ring leaving the server for the client
+  if (tPulse > 0 && tPulse < 1){
+    const k = tPulse;
+    const px = L.sx + (L.cx+L.cw - L.sx) * k;
+    const r  = 8 + 26*k;
+    ctx.strokeStyle = `rgba(244,114,182,${(1-k)*0.9})`;
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(px, chY, r, 0, Math.PI*2); ctx.stroke();
+    ctx.fillStyle='rgba(244,114,182,0.9)';
+    ctx.beginPath(); ctx.arc(px, chY, 2.5, 0, Math.PI*2); ctx.fill();
+    ctx.fillStyle='rgba(244,114,182,0.8)'; ctx.font='10px ui-monospace,monospace';
+    ctx.fillText('pulse: job done', px-34, chY-24);
+    ctx.lineWidth = 1;
+  }
+
+  // ---- fetch: ciphertext streaming back
+  if (tFetch > 0 && tFetch < 1){
+    const n = 24;
+    for(let i=0;i<n;i++){
+      const k = tFetch*1.2 - i/n;
+      if (k <= 0 || k >= 1) continue;
+      const x = L.sx + (L.cx + L.cw - L.sx) * (1-k);
+      const yy = chY + 26 + (rnd(i)-0.5)*18;
+      box(x-2.5, yy-2.5, 5, 5, 1, mix(CYPH,PLAIN,0.15));
+    }
+  }
+
+  // ---- verification flash on the client
+  if (tVer > 0){
+    const a = tVer;
+    ctx.strokeStyle = `rgba(45,212,191,${a*0.9})`;
+    ctx.lineWidth = 1.5;
+    box(L.cx-3, cy-3, L.cw+6, ch+6, 8, null, `rgba(45,212,191,${a*0.9})`);
+    ctx.fillStyle = `rgba(45,212,191,${a})`;
+    ctx.font='600 11px ui-monospace,monospace';
+    ctx.fillText('PASS', L.cx + L.cw - 46, cy+22);
+    ctx.lineWidth = 1;
+  }
+
+  // ---- throughput meter: measured, not invented
+  const rows = [['1 thread',0.97],['2 threads',1.24],['4 threads',1.42]];
+  const bx = L.cx, by = H - 92, bw = Math.min(240, W*0.26);
+  ctx.font='10px ui-monospace,monospace';
+  rows.forEach((r,i)=>{
+    const y = by + i*18;
+    ctx.fillStyle='#6b6b7d'; ctx.fillText(r[0], bx, y+8);
+    const frac = r[1]/1.42;
+    box(bx+72, y, bw*frac, 9, 2, 'rgba(192,132,252,0.55)');
+    ctx.fillStyle='#9a9aae'; ctx.fillText(r[1].toFixed(2)+' MiB/s', bx+72+bw*frac+8, y+8);
+  });
+
+  // frame counter: the film is a function of the cycle, so this is informative
+  HUD.innerHTML = `job <b>${String(Math.floor(t/CYCLE)).padStart(3,'0')}</b> · ` +
+                  `phase <b>${p<0.18?'transfer':p<0.78?'encrypt 16 segments':p<0.86?'event':'fetch + verify'}</b> · ` +
+                  `16 segments · 4 workers`;
+  requestAnimationFrame(draw);
+}
+
+requestAnimationFrame(draw);
+</script>

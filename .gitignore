@@ -1,0 +1,29 @@
+# ---- QNX SDP runtime binaries: NOT redistributable -------------------------
+# These are copied out of an installed QNX SDP and embedded into every .ifs.
+# Committing them would republish QNX's proprietary binaries, so the image is
+# built locally instead: see RUN_AND_TEST.md step 4 (one mkifs command).
+img/procnto-smp-instr
+img/startup-x86
+img/devc-ser8250
+img/slay
+img/ldqnx-64.so.2
+img/libc.so.6
+img/libgcc_s.so.1
+img/*.ifs
+
+# ---- build outputs ---------------------------------------------------------
+ace_server
+ace_client
+crypto_selftest
+*.exe
+*.o
+img/ace_server
+img/ace_client
+
+# ---- 48 GB emulator disk + mkqnximage leftovers ----------------------------
+vm/
+
+# ---- scratch ---------------------------------------------------------------
+*.bak
+*.log
+__pycache__/

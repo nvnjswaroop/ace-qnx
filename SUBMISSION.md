@@ -197,6 +197,9 @@ independent oracle for the ciphertext.
 
 ## Try it
 
+**Repository:** [github.com/nvnjswaroop/ace-qnx](https://github.com/nvnjswaroop/ace-qnx) — source, build
+instructions and the full test suite.
+
 ```sh
 # needs: QNX SDP 8.0 (free for non-commercial use) + QEMU
 git clone https://github.com/nvnjswaroop/ace-qnx && cd ace
@@ -221,3 +224,7 @@ above are in `RUN_AND_TEST.md`; the design argument and the measurements are in
 | **Design** | A complete interaction, not a function call: instant acknowledgement, bounded waits, event-driven completion, hex ciphertext at a prompt, PASS/FAIL with a reason. The failure paths are designed too — timeouts, rejected lengths, tag mismatch, vanished clients. |
 | **Potential impact** | Encryption sits in the path of every telemetry upload, OTA update and sensor log in a vehicle or medical device. Blocking that path is how deadlines get missed; acknowledging and notifying is how a real-time system keeps its guarantee. The measured ceiling tells an adopter exactly where the next 2× is. |
 | **Innovation** | The novelty is not AES — it is the completion discipline: a secure event registered per job, a reply sent before the work, and proof of the whole path against an independent oracle. The segment-offset counter arithmetic is what makes the parallel split byte-identical to a serial one. |
+
+---
+
+**[ACE on GitHub](https://github.com/nvnjswaroop/ace-qnx)** · MIT licensed · QNX SDP 8.0.6 · verified on QEMU

@@ -4,7 +4,7 @@ A QNX service that **never makes its client wait**. The client gets an instant
 `accepted`, a thread pool encrypts 16 segments in parallel, and completion arrives
 as a `SIGEV_PULSE` kernel event instead of a blocking reply.
 
-**Status:** runs on QNX 8.0.6 under QEMU — 20/20 round trips pass, three concurrent
+**Status:** runs on QNX 8.0 under QEMU — 20/20 round trips pass, three concurrent
 clients, ciphertext reproduced byte-for-byte by OpenSSL.
 
 ---
@@ -63,7 +63,7 @@ client's verification proves.
 
 ---
 
-## Measured (4 MiB × 5, QNX 8.0.6 under QEMU)
+## Measured (4 MiB × 5, QNX 8.0 under QEMU)
 
 | workers | throughput | note |
 |---|---|---|

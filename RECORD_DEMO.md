@@ -37,7 +37,7 @@ is slower, run `BOOT=45 sh tools/demo_run.sh`.
 | time | on screen | say (about 2 words/second) |
 |---|---|---|
 | 0:00–0:07 | title card: **ACE — asynchronous encryption on QNX Neutrino** | "This is ACE. A QNX service that encrypts without ever making the client wait." |
-| 0:07–0:30 | boot log scrolling | "It's booting a real QNX 8.0.6 kernel under QEMU — these warnings are the emulated board, not the program. The server registers a name; the client finds it with `name_open` only." |
+| 0:07–0:30 | boot log scrolling | "It's booting a real QNX 8.0 kernel under QEMU — these warnings are the emulated board, not the program. The server registers a name; the client finds it with `name_open` only." |
 | 0:30–0:45 | `type> Hi.` appears, then the result block | "I'll send three bytes. The server replies *accepted* immediately — before any crypto — then a worker pool encrypts sixteen segments in parallel and fires a pulse when the last one finishes." |
 | 0:45–1:00 | ciphertext, nonce, tag, PASS | "Back comes the ciphertext, the nonce, and an HMAC tag. The client decrypts and compares, so PASS means the whole path was correct: the IOV gather, the segment counters, the event delivery." |
 | 1:00–1:40 | right terminal: paste the openssl line | "And it isn't self-referential — the same key and nonce through OpenSSL gives the same three bytes. `4ca812` both ways." |

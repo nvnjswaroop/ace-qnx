@@ -1,6 +1,6 @@
 # Running ACE on QNX (Windows host, QEMU, no login)
 
-This is the recipe that actually worked on 2026-11-27, QNX SDP 8.0.6 + QEMU 11.1.0
+This is the recipe that actually worked on 2026-11-27, QNX SDP 8.0 + QEMU 11.1.0
 on Windows 11. It bypasses the QSTI image's login entirely: we build our own IFS
 that runs `ace_server` and `ace_client` from the startup script and prints to the
 serial console.

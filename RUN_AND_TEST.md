@@ -9,7 +9,7 @@ output shown. Total time from a clean state: about 3 minutes.
 
 | Thing | Where it is | How to confirm |
 |---|---|---|
-| QNX SDP 8.0.6 | `C:\Users\JYOTHI\qnx800` | `C:\Users\JYOTHI\qnx800\host\win64\x86_64\usr\bin\qcc.exe` exists |
+| QNX SDP 8.0 | `C:\Users\JYOTHI\qnx800` | `C:\Users\JYOTHI\qnx800\host\win64\x86_64\usr\bin\qcc.exe` exists |
 | Licence key | `C:\Users\JYOTHI\.qnx\license\licenses` | `qlicense.exe -info` prints `SDK \| GPL Utils \| IDE` |
 | QEMU 11.1.0 | `C:\Program Files\qemu\qemu-system-x86_64.exe` | `--version` prints `QEMU emulator version 11.1.0` |
 | Project | `C:\Users\JYOTHI\ace` | `ace_server`, `ace_client`, `img\ace.ifs` present |

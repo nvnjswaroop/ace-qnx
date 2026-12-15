@@ -353,7 +353,9 @@ gcc -c -O2 -Wall -Wextra -Wframe-larger-than=4096 ... client.c   -> clean
 No warnings, and no stack frame above 4 KB, which is the machine check that the
 payload buffers are on the heap and not in a 64 KB stack array.
 
-### Verified on QNX 8.0.6 — actually executed (2026-11-27)
+### Verified on QNX 8.0 — actually executed (2026-11-27)
+
+Target: SDP 8.0 build 141, `procnto` reports 8.0.0, x86_64 image.
 
 Booted our own `mkifs` image under QEMU 11.1.0 (`img/RUN_ON_QNX.md`), 4 vCPUs:
 
@@ -431,7 +433,7 @@ shuts down cleanly. `PTHREAD_PRIO_INHERIT` and the disconnect pulses behave too
 
 ---
 
-## 11. Numbers (measured on QNX 8.0.6, QEMU 11.1.0, Windows host)
+## 11. Numbers (measured on QNX 8.0, QEMU 11.1.0, Windows host)
 
 Run on 2026-11-27 with our own `mkifs` image (`img/RUN_ON_QNX.md`), 4 vCPUs, 2 GB,
 no acceleration (TCG). 4 MiB payload, 5 iterations per row, single client:
@@ -444,7 +446,7 @@ no acceleration (TCG). 4 MiB payload, 5 iterations per row, single client:
 | 64 KB single request | 0.56 MiB/s (103 ms round trip) |
 | 3 concurrent clients (256K/512K/768K) | 0.64 / 0.88 / 0.97 MiB/s, all PASS |
 | Round-trip checks passed | 20 / 20 in that boot (plus 1 + 6 in the earlier phase) |
-| Target / image | QNX 8.0.6 x86_64, custom IFS, QEMU `-smp 4 -cpu max`, TCG |
+| Target / image | QNX 8.0 x86_64, custom IFS, QEMU `-smp 4 -cpu max`, TCG |
 | Payload used for the numbers | 4194304 bytes |
 
 Read these honestly:

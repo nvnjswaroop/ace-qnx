@@ -135,7 +135,7 @@ which row is trustworthy, because quoting the pretty one would have been a lie.
 
 - Every round trip in the suite passed — **20/20 in a single boot** — including
   **three concurrent clients** with distinct job ids.
-- The primary `MsgDeliverEvent` path worked on QNX 8.0.6: the server log never printed
+- The primary `MsgDeliverEvent` path worked on QNX 8.0: the server log never printed
   its fallback line, so the asynchronous pattern was validated on a real kernel, not
   on paper.
 - The ciphertext is **independently verifiable**: `openssl enc -aes-256-ctr` with the
@@ -145,7 +145,7 @@ which row is trustworthy, because quoting the pretty one would have been a lie.
 
 ## What we learned: the ceiling is real, and it is measurable
 
-Throughput on 4 MiB payloads, 5 iterations per row, QNX 8.0.6 under QEMU (software
+Throughput on 4 MiB payloads, 5 iterations per row, QNX 8.0 under QEMU (software
 emulation, no KVM/WHPX):
 
 | workers | run A | run B |
@@ -191,7 +191,7 @@ on real x86_64 hardware rather than QEMU.
 
 ## Built with
 
-QNX SDP 8.0.6 · C (gnu11) · POSIX threads · QNX native message passing and secure
+QNX SDP 8.0 · C (gnu11) · POSIX threads · QNX native message passing and secure
 events · `mkifs` custom boot image · QEMU 11.1.0 on Windows · OpenSSL as an
 independent oracle for the ciphertext.
 
@@ -227,4 +227,4 @@ above are in `RUN_AND_TEST.md`; the design argument and the measurements are in
 
 ---
 
-**[ACE on GitHub](https://github.com/nvnjswaroop/ace-qnx)** · MIT licensed · QNX SDP 8.0.6 · verified on QEMU
+**[ACE on GitHub](https://github.com/nvnjswaroop/ace-qnx)** · MIT licensed · QNX SDP 8.0 · verified on QEMU

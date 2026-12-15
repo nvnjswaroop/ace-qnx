@@ -17,7 +17,7 @@ client verifies the result end to end (decrypt, compare, check an HMAC-SHA256
 tag) so that every reported success is evidence about the whole path, not just
 about a function return value.
 
-Measured on QNX 8.0.6 under QEMU, the implementation passes 20/20 round-trip
+Measured on QNX 8.0 under QEMU, the implementation passes 20/20 round-trip
 checks across 64 KB–4 MiB payloads and three concurrent clients. Parallel
 efficiency is 1.46x at four threads, and an Amdahl fit to the measurements shows
 why: only 42.9% of the work is parallel, so the architectural ceiling is 1.75x
@@ -192,7 +192,7 @@ correctness, which is the property a demo can honestly claim.
 
 ### 6.1 Measurements
 
-QNX 8.0.6, 4 vCPUs, 2 GiB, QEMU 11.1.0 **without** hardware acceleration (TCG),
+QNX 8.0, 4 vCPUs, 2 GiB, QEMU 11.1.0 **without** hardware acceleration (TCG),
 4 MiB payload, 5 iterations per row:
 
 | threads | throughput | speedup | wall time for 5 x 4 MiB |

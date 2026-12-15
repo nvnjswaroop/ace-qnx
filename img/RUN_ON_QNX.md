@@ -71,7 +71,7 @@ Two Windows-specific traps:
 `-smp 4` matters: with one vCPU the 2- and 4-thread rows are meaningless.
 WHPX acceleration (`-accel whpx`) hangs this image at "Booting from ROM..", so it
 runs under TCG (pure emulation) — which is why the absolute throughput numbers are
-low. See README §11.
+low. See DETAILS.md §11.
 
 ## 5. What a good run looks like
 

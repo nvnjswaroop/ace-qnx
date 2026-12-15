@@ -199,7 +199,7 @@ independent oracle for the ciphertext.
 
 ```sh
 # needs: QNX SDP 8.0 (free for non-commercial use) + QEMU
-git clone <REPO_URL> && cd ace
+git clone https://github.com/nvnjswaroop/ace-qnx && cd ace
 build.bat                     # qcc: builds ace_server + ace_client
 cd img && sh mkimage.sh       # packs the bootable image (set QNX_SDP if needed)
 "C:\Program Files\qemu\qemu-system-x86_64.exe" -cpu max -m 2G -smp 4 \

@@ -14,6 +14,14 @@ compare, verify the HMAC tag, print `PASS` / `FAIL`.
 
 ---
 
+## Licence
+
+MIT (see `LICENSE`). The source is entirely mine; QNX binaries are **not**
+redistributed — `img/mkimage.sh` packs them from your own QNX SDP install, which
+keeps this repository free of vendor binaries.
+
+---
+
 ## Documentation map
 
 | Read this | When |

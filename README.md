@@ -38,12 +38,12 @@ keeps this repository free of vendor binaries.
 
 | File | Lines | What it is |
 |---|---|---|
-| `message.h` | 164 | The only definition of the wire format. Included by both programs. |
-| `server.c` | 724 | `name_attach` server: receive loop, job table, thread pool, event delivery. |
-| `client.c` | 464 | `name_open` client: 10 s monotonic connect, request, pulse wait, fetch, verify. |
-| `crypto.c` | 466 | AES-256-CTR + HMAC-SHA256. Built-in implementation, or OpenSSL with `USE_OPENSSL=1`. |
-| `crypto.h` | 54 | Crypto interface and the counter-layout contract. |
-| `crypto_selftest.c` | 278 | Host-only proof: NIST + RFC test vectors. Needs no QNX. |
+| `message.h` | 175 | The only definition of the wire format. Included by both programs. |
+| `server.c` | 737 | `name_attach` server: receive loop, job table, thread pool, event delivery. |
+| `client.c` | 589 | `name_open` client: 10 s monotonic connect, request, pulse wait, fetch, verify. |
+| `crypto.c` | 479 | AES-256-CTR + HMAC-SHA256. Built-in implementation, or OpenSSL with `USE_OPENSSL=1`. |
+| `crypto.h` | 63 | Crypto interface and the counter-layout contract. |
+| `crypto_selftest.c` | 316 | Host-only proof: NIST + RFC test vectors. Needs no QNX. |
 | `Makefile` | 66 | QNX SDP build, plus `selftest` and `hostcheck` host targets. |
 | `test.sh` | 118 | Smoke test: 64 KB, 1 MiB, 3 concurrent clients, connect-timeout path. |
 | `bench.sh` | 62 | Throughput sweep at 1 / 2 / 4 threads. |

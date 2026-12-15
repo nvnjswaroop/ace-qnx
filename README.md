@@ -30,6 +30,7 @@ keeps this repository free of vendor binaries.
 | `GUIDE.md` | you want the deep explanation: QNX primitives, the job state machine, CTR offset arithmetic, the correctness argument, and the Amdahl fit to the measured numbers. |
 | `img/RUN_ON_QNX.md` | the QNX/QEMU packaging recipe and the dead ends (mkqnximage, QSTI login). |
 | `art/ace_flow.html` | the pipeline as a deterministic generative animation — open it in any browser, no network needed. |
+| `RECORD_DEMO.md` + `tools/demo_run.sh` | you want to record the 3-minute demo: the script types the session for you, the doc gives the beat sheet and the upload checklist. |
 
 ---
 
